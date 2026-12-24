@@ -4,50 +4,107 @@
 <meta property="og:title" content="poidh #351: agentic onboarding field report">
 <meta property="og:description" content="Human-assisted AI run: what worked and what did not.">
 <meta property="og:image" content="https://barsamijon2.github.io/Poidh-test/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://barsamijon2.github.io/Poidh-test/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://barsamijon2.github.io/Poidh-test/og.png">
 <style>
-body{margin:0;background:#080a10;color:#eef1f7;font:16px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:20px}a{color:#38bdf8}
-canvas{display:block;width:100%;height:320px;touch-action:pan-y}
-button{font:inherit;color:#eef1f7;background:#151b2b;border:1px solid #39415a;border-radius:99px;padding:8px 14px;margin:0 6px 8px 0}
-button.on{background:#5168ff}
-.card{border:1px solid #273049;border-left:4px solid var(--c);border-radius:12px;padding:12px 16px;margin:12px 0}
-.log{border-bottom:1px solid #273049;padding:10px 0;overflow-wrap:anywhere}
-</style></head><body><main>
-<h1>Testing poidh’s agentic onboarding</h1>
-<p>Human-assisted AI run for <a href="https://poidh.xyz/arbitrum/bounty/351">poidh Arbitrum bounty #351</a>. It was not fully autonomous.</p>
-<canvas id="c"></canvas>
-<button id="ex">Explode</button><button id="sp">Pause spin</button>
-<p id="meta">Loading evidence…</p>
-<h2>Five layers</h2><div id="layers"></div>
-<h2>Run log</h2>
-<div id="f"><button data-f="all" class="on">All</button><button data-f="ok">Worked</button><button data-f="warn">Friction</button><button data-f="err">Errors</button></div>
-<div id="logs"></div>
-<h2>Most important improvement</h2>
-<p>One typed, idempotent claim-preparation call that checks deadline, onchain ID, media type and gas balance before signing. This is a proposal and does not exist yet.</p>
-<p><a href="https://github.com/barsamijon2/Poidh-test">Source code (MIT)</a></p>
-</main>
+:root{--a:#7b8cff;--b:#38bdf8}
+html{scroll-behavior:smooth;background:#070914}
+body{margin:0;color:#eef1f7;font:16px/1.6 system-ui,sans-serif;background:radial-gradient(circle at 80% 10%,#27306e66,transparent 50%),radial-gradient(circle at 0 70%,#0b6b8a44,transparent 45%),#070914}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main,nav{position:relative;z-index:1}main{max-width:760px;margin:auto;padding:0 20px 120px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#070914cc;backdrop-filter:blur(10px)}
+#bar{position:fixed;top:0;left:0;height:3px;z-index:9;background:linear-gradient(90deg,var(--a),var(--b),#34d399);box-shadow:0 0 14px var(--b)}
+button,.btn,input{font:inherit;font-size:.9rem;color:#fff;background:#151b30cc;border:1px solid #ffffff2b;border-radius:99px;padding:9px 15px;white-space:nowrap;text-decoration:none;transition:.25s}
+button:active,.btn:active{transform:scale(.93)}button.on,button:hover,.btn:hover{background:#5168ff;box-shadow:0 0 22px #5168ff99}
+h1{font-size:clamp(2.5rem,10vw,4.8rem);line-height:1.04;margin:30px 0 10px;background:linear-gradient(120deg,#fff 30%,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.space{height:48vh}.row{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:#0e1326cc;border:1px solid #ffffff1f;border-radius:20px;padding:18px 20px;margin:14px 0;backdrop-filter:blur(12px);box-shadow:0 20px 50px #0008}
+.layer{min-height:30vh;margin-bottom:40vh;border-top:3px solid var(--c);box-shadow:0 -8px 40px -18px var(--c)}
+.rv{opacity:0;transform:translateY(60px) rotateX(12deg);transition:.8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.log{border-bottom:1px solid #ffffff18;padding:10px 0;overflow-wrap:anywhere;font-size:.9rem}
+section{scroll-margin-top:70px}a{color:var(--b)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+#toast{position:fixed;bottom:20px;left:20px;right:20px;text-align:center;z-index:10}#toast:empty{display:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+</style></head><body>
+<div id="bar"></div><div id="flash"></div><canvas id="c"></canvas>
+<nav><button data-go="top">Home</button><button data-go="steps">Steps</button><button data-go="log">Log</button><button data-go="fix">Fix</button><a class="btn" href="https://poidh.xyz/arbitrum/bounty/351">Bounty #351</a></nav>
+<main>
+<section id="top"><h1>Pics or it didn’t happen</h1><p>A field report on poidh’s agentic onboarding. Human-assisted AI run, not fully autonomous.</p>
+<div class="space"></div>
+<div class="row"><button id="shot">Take a photo</button><button id="ex">Explode</button><button id="sp">Pause spin</button><button id="lt">Change lights</button></div>
+<div class="card" id="meta">Loading evidence…</div></section>
+<section id="steps"><h2>Five steps</h2><div id="layers"></div></section>
+<section id="log"><h2>Run log</h2>
+<div class="row" id="f"><button data-f="all" class="on">All</button><button data-f="ok">Worked</button><button data-f="warn">Friction</button><button data-f="err">Errors</button></div>
+<p><input id="q" type="search" placeholder="Search the log"></p><div class="card" id="logs"></div>
+<div class="row"><button id="copy">Copy JSON</button><button id="dl">Download JSON</button></div></section>
+<section id="fix"><h2>Most important improvement</h2>
+<div class="row"><button id="now" class="on">Today</button><button id="next">Proposed</button></div><div class="card" id="arch"></div>
+<p class="row"><a class="btn" href="https://github.com/barsamijon2/Poidh-test">Source code</a><button data-go="top">Back to top</button></p></section>
+</main><div id="toast" class="btn"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script>
-const $=id=>document.getElementById(id),cols={ok:"#10b981",warn:"#f59e0b",err:"#ef4444"};
-function el(p,cls,text){const d=document.createElement("div");d.className=cls;d.textContent=text;p.appendChild(d);return d}
-let logs=[];
-function show(f){$("logs").textContent="";logs.filter(l=>f=="all"||l.level==f).forEach(l=>el($("logs"),"log","["+l.level+"] "+l.time+" · "+l.cmd+": "+l.note))}
-$("f").onclick=e=>{const f=e.target.dataset.f;if(!f)return;[...$("f").children].forEach(b=>b.classList.toggle("on",b==e.target));show(f)};
-fetch("data/run-evidence.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-const m=d.meta;$("meta").textContent="Agent: "+m.agent+". Status: "+m.status+". Cost: "+m.cost+".";
-for(const [k,v] of Object.entries(d.layers)){const c=el($("layers"),"card",k+" · "+v.label+": "+v.text+" "+v.detail);c.style.setProperty("--c",cols[v.status]||"#5168ff")}
-logs=d.logs;show("all")}).catch(()=>$("meta").textContent="Could not load data/run-evidence.json.");
-let open=0,spin=1;
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],cols={ok:"#34d399",warn:"#fbbf24",err:"#f87171"};
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let data={logs:[]},filter="all",open=0,spin=calm?0:1,flash=0,theme=0,tt;
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{threshold:.12});
+const reveal=x=>{x.classList.add("rv");io.observe(x)};
+const el=(p,c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;p.appendChild(d);return d};
+const toast=t=>{$("toast").textContent=t;clearTimeout(tt);tt=setTimeout(()=>$("toast").textContent="",2000)};
+function logs(){$("logs").textContent="";const q=$("q").value.toLowerCase();
+const l=data.logs.filter(x=>(filter=="all"||x.level==filter)&&(x.cmd+x.note).toLowerCase().includes(q));
+l.forEach(x=>el($("logs"),"log",x.time+" · "+x.cmd+": "+x.note).style.color=cols[x.level]);if(!l.length)el($("logs"),"log","No matching entries.")}
+function arch(n){$("now").classList.toggle("on",!n);$("next").classList.toggle("on",!!n);
+$("arch").textContent=n?"Proposed (does not exist yet): one typed, idempotent call that checks deadline, onchain ID, media type and gas balance before signing.":"Today: read the rules, map the URL ID to the onchain ID, host the proof, sign with a wallet, then wait for indexing."}
+arch(0);
+all("h2,#meta,#arch").forEach(reveal);
+all("[data-go]").forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView());
+$("f").onclick=e=>{if(!e.target.dataset.f)return;filter=e.target.dataset.f;all("#f button").forEach(b=>b.classList.toggle("on",b==e.target));logs()};
+$("q").oninput=logs;$("now").onclick=()=>arch(0);$("next").onclick=()=>arch(1);
+$("copy").onclick=()=>navigator.clipboard.writeText(JSON.stringify(data,null,2)).then(()=>toast("Copied"),()=>toast("Copy blocked by the browser"));
+$("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="run-evidence.json";a.click();toast("Download started")};
+$("shot").onclick=()=>{flash=1;$("flash").animate([{opacity:.9},{opacity:0}],500);toast("Click! A demo photo, nothing is saved.")};
 $("ex").onclick=()=>{open=1-open;$("ex").textContent=open?"Assemble":"Explode"};
 $("sp").onclick=()=>{spin=1-spin;$("sp").textContent=spin?"Pause spin":"Play spin"};
+$("lt").onclick=()=>{theme=(theme+1)%3;toast("Light set "+(theme+1))};
+fetch("data/run-evidence.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;const m=d.meta;
+$("meta").textContent="Agent: "+m.agent+". Status: "+m.status+". Cost: "+m.cost+".";
+Object.entries(d.layers).forEach(([k,v])=>{const c=el($("layers"),"card layer",k.toUpperCase()+" · "+v.label+" — "+v.text+" "+v.detail);c.style.setProperty("--c",cols[v.status]||"#7b8cff");reveal(c)});logs()}).catch(()=>$("meta").textContent="Could not load data/run-evidence.json.");
 try{
-const c=$("c"),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true}),s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,50);
-cam.position.set(0,2.5,8);cam.lookAt(0,0,0);s.add(new THREE.AmbientLight(0xffffff,.6));const l=new THREE.DirectionalLight(0xffffff,1.5);l.position.set(3,5,4);s.add(l);
-const g=new THREE.Group();s.add(g);
-const p=[0x5168ff,0x38bdf8,0xf59e0b,0xef4444,0x10b981].map(col=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.2,6),new THREE.MeshStandardMaterial({color:col,metalness:.4,roughness:.3}));g.add(m);return m});
-(function a(){requestAnimationFrame(a);const w=c.clientWidth,h=c.clientHeight;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-p.forEach((m,i)=>m.position.y+=((i-2)*(open?.75:.26)-m.position.y)*.1);g.rotation.y+=.006*spin;r.render(s,cam)})()
-}catch(e){$("c").style.display="none"}
+const T=THREE,c=$("c"),r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true}),s=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,60),g=new T.Group();s.add(g);
+r.toneMapping=T.ACESFilmicToneMapping;
+s.add(new T.HemisphereLight(0xbfd4ff,0x101022,.8));
+const key=new T.DirectionalLight(0xffffff,2);key.position.set(3,5,6);s.add(key);
+const L1=new T.PointLight(0x5168ff,40),L2=new T.PointLight(0x38bdf8,30),strobe=new T.PointLight(0xffffff,0);strobe.position.set(-1,1,3);s.add(L1,L2,strobe);
+const mat=(color,m=.6,rg=.3)=>new T.MeshStandardMaterial({color,metalness:m,roughness:rg});
+const cyl=(a,d,n=48)=>new T.CylinderGeometry(a,a,d,n).rotateX(Math.PI/2),box=(x,y,z)=>new T.BoxGeometry(x,y,z);
+const parts=[];
+function part(base,off,...meshes){const p=new T.Group();meshes.forEach(([geo,m,x=0,y=0,z=0])=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o)});p.position.set(...base);p.userData={base,off};g.add(p);parts.push(p)}
+const dark=mat(0x222a44,.7,.35),silver=mat(0xc8d0e0,.9,.2),blue=mat(0x5168ff);
+part([0,0,0],[0,0,-.9],[box(3.2,1.9,.9),dark],[box(3.22,.3,.92),blue,0,-.5],[box(.6,1.5,.3),mat(0x10131f,.2,.9),-1.2,-.1,.5]);
+part([-.2,1.15,0],[-.4,.9,0],[box(1.2,.45,.75),silver],[box(.5,.22,.1),mat(0x0a1830,1,.05),0,0,.4]);
+part([.15,-.05,.75],[0,-.2,.9],[cyl(.85,.6),silver],[cyl(.7,.75),dark],[new T.TorusGeometry(.78,.05,12,64),blue,0,0,.34]);
+part([.15,-.05,1.15],[0,-.2,2],[cyl(.52,.1),mat(0x0b2a5c,1,.02)],[new T.SphereGeometry(.14,16,16),new T.MeshBasicMaterial({color:0xbfe9ff}),-.18,.18,.07]);
+part([1.15,1.05,0],[.6,.9,0],[new T.CylinderGeometry(.2,.2,.22,32),mat(0xef4444)]);
+const photo=new T.Group();photo.add(new T.Mesh(box(1.5,1.7,.03),mat(0xffffff,0,.8)));
+const img=new T.Mesh(box(1.3,1.25,.02),new T.MeshBasicMaterial({color:0x5168ff}));img.position.set(0,.13,.03);photo.add(img);g.add(photo);
+const N=innerWidth<700?350:800,pos=new Float32Array(N*3).map(()=>(Math.random()-.5)*24),pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pos,3));
+const dust=new T.Points(pg,new T.PointsMaterial({color:0x9cb0ff,size:.05,transparent:true,opacity:.7}));s.add(dust);
+const sets=[[0x5168ff,0x38bdf8],[0xff3d9a,0xffb020],[0x10b981,0x8b5cf6]];
+let angle=0,px=0,out=0;addEventListener("pointermove",e=>px=e.clientX/innerWidth-.5);
+(function frame(t){requestAnimationFrame(frame);
+const w=innerWidth,h=innerHeight,y=scrollY,max=document.body.scrollHeight-h,p=max>0?y/max:0,spread=open?1:Math.min(1,y/h);
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,0,(w<700?12:9)-Math.sin(p*Math.PI)*1.5);cam.updateProjectionMatrix();
+$("bar").style.width=p*100+"%";
+let act=-1;all(".layer").forEach((k,i)=>{const q=k.getBoundingClientRect();if(q.top<h*.65&&q.bottom>h*.3)act=i});
+parts.forEach((m,i)=>{const u=m.userData;["x","y","z"].forEach((k,n)=>m.position[k]+=(u.base[n]+u.off[n]*spread*.8-m.position[k])*.09);
+m.scale.setScalar(m.scale.x+((i==act?1.2:1)-m.scale.x)*.1)});
+angle+=.006*spin;g.rotation.y=Math.sin(angle)*.7+px*.5+p*Math.PI*2;g.rotation.x=.12+Math.sin(p*Math.PI*3)*.25;
+g.position.y=y<h*.5?-.2:0;
+flash*=.9;strobe.intensity=flash*80;out+=((flash>.02||act>=0?1:0)-out)*.05;
+photo.position.set(.15,-.4-out*1.9,.2+out*.7);photo.visible=out>.05;img.material.color.set(act>=0?[0x5168ff,0x38bdf8,0xf59e0b,0xef4444,0x10b981][act]:0x5168ff);
+L1.color.set(sets[theme][0]);L2.color.set(sets[theme][1]);const a=(t||0)*.0006;
+L1.position.set(Math.cos(a)*4,2,Math.sin(a)*3+2);L2.position.set(-Math.cos(a)*4,-2,3);dust.rotation.y=p+a*.1;
+r.render(s,cam)})();
+}catch(e){$("c").style.display="none";toast("3D is not available on this device")}
 </script></body></html>

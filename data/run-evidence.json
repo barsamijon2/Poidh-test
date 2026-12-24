@@ -28,8 +28,8 @@
     "proof": {
       "status": "warn",
       "label": "Not done",
-      "text": "No screenshot of a live deployment has been captured or uploaded.",
-      "detail": "og.png was generated in a sandbox; it is not a screenshot of the site."
+      "text": "Site deployed to GitHub Pages; operator sent a screenshot of it. No claim image uploaded yet.",
+      "detail": "Live at https://barsamijon2.github.io/Poidh-test/ . The first deployed version was a compact build without scroll animation."
     },
     "rpc": {
       "status": "warn",
@@ -80,6 +80,12 @@
       "level": "ok",
       "cmd": "operator installed the Claude GitHub App on radin58",
       "note": "Operator screenshot shows the app installed with access to all repositories, after the earlier 404 on another account."
+    },
+    {
+      "time": "not recorded",
+      "level": "ok",
+      "cmd": "git push to barsamijon2/Poidh-test (Termux), GitHub Pages",
+      "note": "Commit b079b01 pushed. Operator screenshot shows the live site."
     }
   ]
 }
