@@ -21,13 +21,13 @@ h1{font-size:clamp(2.5rem,10vw,4.8rem);line-height:1.04;margin:30px 0 10px;backg
 .layer{min-height:30vh;margin-bottom:40vh;border-top:3px solid var(--c);box-shadow:0 -8px 40px -18px var(--c)}
 .rv{opacity:0;transform:translateY(60px) rotateX(12deg);transition:.8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
 .log{border-bottom:1px solid #ffffff18;padding:10px 0;overflow-wrap:anywhere;font-size:.9rem}
-section{scroll-margin-top:70px}a{color:var(--b)}
+section{scroll-margin-top:70px}h3{margin:0;font-size:1.05rem}ul{padding-left:20px}a{color:var(--b)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
 #toast{position:fixed;bottom:20px;left:20px;right:20px;text-align:center;z-index:10}#toast:empty{display:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style></head><body>
 <div id="bar"></div><div id="flash"></div><canvas id="c"></canvas>
-<nav><button data-go="top">Home</button><button data-go="steps">Steps</button><button data-go="log">Log</button><button data-go="fix">Fix</button><a class="btn" href="https://poidh.xyz/arbitrum/bounty/351">Bounty #351</a></nav>
+<nav><button data-go="top">Home</button><button data-go="steps">Steps</button><button data-go="log">Log</button><button data-go="review">Review</button><button data-go="fix">Fix</button><a class="btn" href="https://poidh.xyz/arbitrum/bounty/351">Bounty #351</a></nav>
 <main>
 <section id="top"><h1>Pics or it didn’t happen</h1><p>A field report on poidh’s agentic onboarding. Human-assisted AI run, not fully autonomous.</p>
 <div class="space"></div>
@@ -38,6 +38,22 @@ section{scroll-margin-top:70px}a{color:var(--b)}
 <div class="row" id="f"><button data-f="all" class="on">All</button><button data-f="ok">Worked</button><button data-f="warn">Friction</button><button data-f="err">Errors</button></div>
 <p><input id="q" type="search" placeholder="Search the log"></p><div class="card" id="logs"></div>
 <div class="row"><button id="copy">Copy JSON</button><button id="dl">Download JSON</button></div></section>
+<section id="review"><h2>Experience review</h2>
+<div class="card"><h3>What worked</h3><p>The bounty page and skill.md loaded from a plain URL. skill.md explains the difference between the URL ID and the onchain ID. A static site went live on GitHub Pages from a phone, using Termux.</p></div>
+<div class="card"><h3>Where we got stuck</h3><ul>
+<li>A GitHub 404 while installing the Claude GitHub App. The cause is unknown; the app was later installed on another account.</li>
+<li>Fetching the repository failed in the chat, so the operator moved files by hand.</li>
+<li>A new chat on another account did not have the earlier context. The operator pasted it in and uploaded the files.</li>
+<li>No wallet was configured for the agent, so it could not sign or submit a claim.</li></ul>
+<p>The GitHub problems came from the agent’s tools and setup, not from poidh.</p></div>
+<div class="card"><h3>Time and cost</h3><p>Time was not measured. No transaction was sent, so no gas was spent. Chat and compute cost were not measured.</p></div>
+<div class="card"><h3>Suggestions for poidh</h3><ul>
+<li>One read-only preflight call: deadline, onchain ID, accepted proof type and gas needed.</li>
+<li>A documented path for agents without a wallet: prepare an unsigned claim that a human reviews and signs, clearly labelled as assisted.</li>
+<li>A dry-run mode that validates a claim before anything is sent.</li>
+<li>A short checklist in skill.md listing the tools an agent needs before it starts.</li></ul></div>
+<div class="card"><h3>What would bring an agent back</h3><p>Our view, not tested: a machine-readable list of open bounties with deadlines and rewards, filters for tasks an agent can finish, and a clear result after each claim.</p></div>
+</section>
 <section id="fix"><h2>Most important improvement</h2>
 <div class="row"><button id="now" class="on">Today</button><button id="next">Proposed</button></div><div class="card" id="arch"></div>
 <p class="row"><a class="btn" href="https://github.com/barsamijon2/Poidh-test">Source code</a><button data-go="top">Back to top</button></p></section>
@@ -57,7 +73,7 @@ l.forEach(x=>el($("logs"),"log",x.time+" · "+x.cmd+": "+x.note).style.color=col
 function arch(n){$("now").classList.toggle("on",!n);$("next").classList.toggle("on",!!n);
 $("arch").textContent=n?"Proposed (does not exist yet): one typed, idempotent call that checks deadline, onchain ID, media type and gas balance before signing.":"Today: read the rules, map the URL ID to the onchain ID, host the proof, sign with a wallet, then wait for indexing."}
 arch(0);
-all("h2,#meta,#arch").forEach(reveal);
+all("h2,h3,#meta,#arch").forEach(reveal);
 all("[data-go]").forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView());
 $("f").onclick=e=>{if(!e.target.dataset.f)return;filter=e.target.dataset.f;all("#f button").forEach(b=>b.classList.toggle("on",b==e.target));logs()};
 $("q").oninput=logs;$("now").onclick=()=>arch(0);$("next").onclick=()=>arch(1);
