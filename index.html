@@ -16,7 +16,7 @@ nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding
 button,.btn,input{font:inherit;font-size:.9rem;color:#fff;background:#151b30cc;border:1px solid #ffffff2b;border-radius:99px;padding:9px 15px;white-space:nowrap;text-decoration:none;transition:.25s}
 button:active,.btn:active{transform:scale(.93)}button.on,button:hover,.btn:hover{background:#5168ff;box-shadow:0 0 22px #5168ff99}
 h1{font-size:clamp(2.5rem,10vw,4.8rem);line-height:1.04;margin:30px 0 10px;background:linear-gradient(120deg,#fff 30%,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-.space{height:48vh}.row{display:flex;flex-wrap:wrap;gap:8px}
+.space{height:56vh}.row{display:flex;flex-wrap:wrap;gap:8px}
 .card{background:#0e1326cc;border:1px solid #ffffff1f;border-radius:20px;padding:18px 20px;margin:14px 0;backdrop-filter:blur(12px);box-shadow:0 20px 50px #0008}
 .layer{min-height:30vh;margin-bottom:40vh;border-top:3px solid var(--c);box-shadow:0 -8px 40px -18px var(--c)}
 .rv{opacity:0;transform:translateY(60px) rotateX(12deg);transition:.8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
@@ -87,40 +87,70 @@ fetch("data/run-evidence.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then
 $("meta").textContent="Agent: "+m.agent+". Status: "+m.status+". Cost: "+m.cost+".";
 Object.entries(d.layers).forEach(([k,v])=>{const c=el($("layers"),"card layer",k.toUpperCase()+" · "+v.label+" — "+v.text+" "+v.detail);c.style.setProperty("--c",cols[v.status]||"#7b8cff");reveal(c)});logs()}).catch(()=>$("meta").textContent="Could not load data/run-evidence.json.");
 try{
-const T=THREE,c=$("c"),r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true}),s=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,60),g=new T.Group();s.add(g);
-r.toneMapping=T.ACESFilmicToneMapping;
-s.add(new T.HemisphereLight(0xbfd4ff,0x101022,.8));
-const key=new T.DirectionalLight(0xffffff,2);key.position.set(3,5,6);s.add(key);
-const L1=new T.PointLight(0x5168ff,40),L2=new T.PointLight(0x38bdf8,30),strobe=new T.PointLight(0xffffff,0);strobe.position.set(-1,1,3);s.add(L1,L2,strobe);
-const mat=(color,m=.6,rg=.3)=>new T.MeshStandardMaterial({color,metalness:m,roughness:rg});
-const cyl=(a,d,n=48)=>new T.CylinderGeometry(a,a,d,n).rotateX(Math.PI/2),box=(x,y,z)=>new T.BoxGeometry(x,y,z);
+const T=THREE,c=$("c"),r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true}),s=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,60),g=new T.Group();s.add(g);
+r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+// studio softboxes used for reflections
+const env=new T.Scene();env.background=new T.Color(0x15171c);
+[[0,6,2,8,3,5],[-6,1,3,2,7,3],[6,2,1,1.5,6,4],[2,-1,7,3,1,1.2],[-3,3,-6,5,2,2]].forEach(([x,y,z,w,h,k])=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(k,k,k),side:T.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);env.add(p)});
+s.environment=new T.PMREMGenerator(r).fromScene(env,.03).texture;
+const key=new T.DirectionalLight(0xfff1df,1.6);key.position.set(3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);s.add(key);
+const L1=new T.PointLight(0x5168ff,14),L2=new T.PointLight(0x38bdf8,10),strobe=new T.PointLight(0xffffff,0);strobe.position.set(-1.2,1.6,2);s.add(L1,L2,strobe);
+const tex=(w,h,draw)=>{const k=document.createElement("canvas");k.width=w;k.height=h;draw(k.getContext("2d"),w,h);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const grain=tex(256,256,(x,w,h)=>{x.fillStyle="#808080";x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=Math.random()*255|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,1+Math.random()*2,0,7);x.fill()}});
+grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(2,2);grain.colorSpace=T.NoColorSpace;
+const std=o=>new T.MeshStandardMaterial(o),phys=o=>new T.MeshPhysicalMaterial(o);
+const leather=std({color:0x17120f,roughness:.62,metalness:.05,bumpMap:grain,bumpScale:2.5}),
+chrome=std({color:0xd9d6cf,metalness:1,roughness:.24}),black=std({color:0x0c0c0e,metalness:.7,roughness:.35}),
+glass=phys({color:0x081426,metalness:.2,roughness:.02,clearcoat:1,iridescence:1,iridescenceIOR:1.6,envMapIntensity:1.6}),
+red=phys({color:0xb3121b,roughness:.25,clearcoat:1});
+function slab(w,h,d,rad){const k=new T.Shape(),x=w/2-rad,y=h/2-rad;k.absarc(x,y,rad,0,Math.PI/2);k.absarc(-x,y,rad,Math.PI/2,Math.PI);k.absarc(-x,-y,rad,Math.PI,Math.PI*1.5);k.absarc(x,-y,rad,Math.PI*1.5,Math.PI*2);
+const e=new T.ExtrudeGeometry(k,{depth:d-.1,bevelThickness:.05,bevelSize:.04,bevelOffset:-.04,bevelSegments:4,curveSegments:24});e.translate(0,0,-(d-.1)/2);return e}
+const cyl=(a,d,n=72)=>new T.CylinderGeometry(a,a,d,n).rotateX(Math.PI/2);
+const mesh=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o};
+// knurled ring: a drum with fine ridges, axis along z
+function knurl(rad,d,m,n=90){const k=new T.Group();k.add(mesh(cyl(rad,d),m));const ridge=new T.BoxGeometry(rad*3.6/n,.035,d*.92),inst=new T.InstancedMesh(ridge,m,n),o=new T.Object3D();for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.position.set(Math.cos(a)*rad,Math.sin(a)*rad,0);o.rotation.z=a-Math.PI/2;o.updateMatrix();inst.setMatrixAt(i,o.matrix)}k.add(inst);return k}
+const dial=(rad,h,x,y)=>{const k=knurl(rad,h,chrome,60);k.rotation.x=-Math.PI/2;k.position.set(x,y,0);return k};
+const label=(text,w,h,font,color)=>new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({transparent:true,map:tex(512,Math.round(512*h/w),(x,W,H)=>{x.font=font;x.fillStyle=color;x.textAlign="center";x.textBaseline="middle";x.fillText(text,W/2,H/2)})}));
 const parts=[];
-function part(base,off,...meshes){const p=new T.Group();meshes.forEach(([geo,m,x=0,y=0,z=0])=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o)});p.position.set(...base);p.userData={base,off};g.add(p);parts.push(p)}
-const dark=mat(0x222a44,.7,.35),silver=mat(0xc8d0e0,.9,.2),blue=mat(0x5168ff);
-part([0,0,0],[0,0,-.9],[box(3.2,1.9,.9),dark],[box(3.22,.3,.92),blue,0,-.5],[box(.6,1.5,.3),mat(0x10131f,.2,.9),-1.2,-.1,.5]);
-part([-.2,1.15,0],[-.4,.9,0],[box(1.2,.45,.75),silver],[box(.5,.22,.1),mat(0x0a1830,1,.05),0,0,.4]);
-part([.15,-.05,.75],[0,-.2,.9],[cyl(.85,.6),silver],[cyl(.7,.75),dark],[new T.TorusGeometry(.78,.05,12,64),blue,0,0,.34]);
-part([.15,-.05,1.15],[0,-.2,2],[cyl(.52,.1),mat(0x0b2a5c,1,.02)],[new T.SphereGeometry(.14,16,16),new T.MeshBasicMaterial({color:0xbfe9ff}),-.18,.18,.07]);
-part([1.15,1.05,0],[.6,.9,0],[new T.CylinderGeometry(.2,.2,.22,32),mat(0xef4444)]);
-const photo=new T.Group();photo.add(new T.Mesh(box(1.5,1.7,.03),mat(0xffffff,0,.8)));
-const img=new T.Mesh(box(1.3,1.25,.02),new T.MeshBasicMaterial({color:0x5168ff}));img.position.set(0,.13,.03);photo.add(img);g.add(photo);
-const N=innerWidth<700?350:800,pos=new Float32Array(N*3).map(()=>(Math.random()-.5)*24),pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pos,3));
-const dust=new T.Points(pg,new T.PointsMaterial({color:0x9cb0ff,size:.05,transparent:true,opacity:.7}));s.add(dust);
+function part(off,...items){const p=new T.Group();p.add(...items);p.userData={off};g.add(p);parts.push(p)}
+// body
+part([0,0,-1],mesh(slab(3.7,1.55,.85,.3),leather),mesh(slab(3.74,.2,.9,.09),chrome,0,-.82),
+ mesh(new T.TorusGeometry(.11,.028,12,32),chrome,-1.9,.55),mesh(new T.TorusGeometry(.11,.028,12,32),chrome,1.9,.55));
+// top plate, viewfinder hump and windows
+const name=label("POIDH",.9,.22,"600 92px Georgia,serif","#1a1a1a");name.position.set(0,1.17,.431);
+part([0,1,0],mesh(slab(3.74,.42,.9,.1),chrome,0,.88),mesh(slab(1.2,.48,.82,.14),chrome,0,1.2),name,
+ mesh(slab(.46,.24,.06,.04),black,-1.25,.9,.45),mesh(slab(.38,.17,.03,.03),glass,-1.25,.9,.49),
+ mesh(slab(.24,.2,.06,.04),black,.95,.9,.45),mesh(cyl(.07,.04),red,1.55,.9,.46));
+part([.5,1.7,0],dial(.3,.22,-1.35,1.2),dial(.27,.2,1.02,1.19),mesh(new T.CylinderGeometry(.13,.15,.14,48),chrome,1.55,1.16,0),mesh(new T.CylinderGeometry(.08,.08,.08,32),red,1.55,1.26,0));
+// lens
+const mount=knurl(.95,.14,chrome,120);mount.position.set(0,-.02,.5);
+part([0,-.1,.7],mount,mesh(cyl(.87,.3),black,0,-.02,.66));
+const focus=knurl(.84,.34,black);focus.position.set(0,-.02,.98);
+part([0,-.2,1.5],focus,mesh(new T.TorusGeometry(.8,.035,16,96),chrome,0,-.02,1.17),mesh(cyl(.76,.2),black,0,-.02,1.22));
+const ring=new T.Mesh(new T.RingGeometry(.5,.74,96),new T.MeshBasicMaterial({transparent:true,map:tex(1024,1024,(x,w)=>{x.translate(w/2,w/2);x.font="600 46px system-ui";x.fillStyle="#e8e4da";x.textAlign="center";const t="POIDH  PICS OR IT DIDN’T HAPPEN  50mm 1:1.4  ";[...t].forEach((ch,i)=>{x.save();x.rotate(i/t.length*Math.PI*2);x.fillText(ch,0,-w*.405);x.restore()})})}));ring.position.set(0,-.02,1.325);
+const dome=mesh(new T.SphereGeometry(.62,64,32,0,Math.PI*2,0,.92).rotateX(Math.PI/2),glass,0,-.02,.97);dome.scale.z=.85;
+part([0,-.3,2.4],ring,mesh(new T.TorusGeometry(.5,.045,16,96),chrome,0,-.02,1.34),dome,mesh(new T.TorusGeometry(.3,.012,8,64),black,0,-.02,1.49));
+const floor=new T.Mesh(new T.PlaneGeometry(20,20),new T.ShadowMaterial({opacity:.35}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.5;floor.receiveShadow=true;s.add(floor);
+const photo=new T.Group();photo.add(mesh(slab(1.5,1.7,.12,.02),std({color:0xf4f1e8,roughness:.8})));
+const img=new T.Mesh(new T.PlaneGeometry(1.3,1.25),new T.MeshBasicMaterial({color:0x5168ff}));img.position.set(0,.13,.07);photo.add(img);g.add(photo);
 const sets=[[0x5168ff,0x38bdf8],[0xff3d9a,0xffb020],[0x10b981,0x8b5cf6]];
 let angle=0,px=0,out=0;addEventListener("pointermove",e=>px=e.clientX/innerWidth-.5);
-(function frame(t){requestAnimationFrame(frame);
-const w=innerWidth,h=innerHeight,y=scrollY,max=document.body.scrollHeight-h,p=max>0?y/max:0,spread=open?1:Math.min(1,y/h);
-r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,0,(w<700?12:9)-Math.sin(p*Math.PI)*1.5);cam.updateProjectionMatrix();
+(function frame(){requestAnimationFrame(frame);
+const w=innerWidth,h=innerHeight,y=scrollY,max=document.body.scrollHeight-h,p=max>0?y/max:0,spread=open?1:Math.min(1,y/h)*.7;
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;
+// keep the whole camera inside narrow screens
+const half=Math.tan(cam.fov*Math.PI/360),dist=Math.max(10,4.8/(2*half*cam.aspect))*(1+spread*.25);
+cam.position.set(0,dist*.12,dist);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
 $("bar").style.width=p*100+"%";
 let act=-1;all(".layer").forEach((k,i)=>{const q=k.getBoundingClientRect();if(q.top<h*.65&&q.bottom>h*.3)act=i});
-parts.forEach((m,i)=>{const u=m.userData;["x","y","z"].forEach((k,n)=>m.position[k]+=(u.base[n]+u.off[n]*spread*.8-m.position[k])*.09);
-m.scale.setScalar(m.scale.x+((i==act?1.2:1)-m.scale.x)*.1)});
-angle+=.006*spin;g.rotation.y=Math.sin(angle)*.7+px*.5+p*Math.PI*2;g.rotation.x=.12+Math.sin(p*Math.PI*3)*.25;
-g.position.y=y<h*.5?-.2:0;
-flash*=.9;strobe.intensity=flash*80;out+=((flash>.02||act>=0?1:0)-out)*.05;
-photo.position.set(.15,-.4-out*1.9,.2+out*.7);photo.visible=out>.05;img.material.color.set(act>=0?[0x5168ff,0x38bdf8,0xf59e0b,0xef4444,0x10b981][act]:0x5168ff);
-L1.color.set(sets[theme][0]);L2.color.set(sets[theme][1]);const a=(t||0)*.0006;
-L1.position.set(Math.cos(a)*4,2,Math.sin(a)*3+2);L2.position.set(-Math.cos(a)*4,-2,3);dust.rotation.y=p+a*.1;
+parts.forEach((m,i)=>{const o=m.userData.off;["x","y","z"].forEach((k,n)=>m.position[k]+=(o[n]*spread*.7-m.position[k])*.09);
+m.scale.setScalar(m.scale.x+((i==act?1.08:1)-m.scale.x)*.1)});
+angle+=.008*spin;g.rotation.y=-.45+Math.sin(angle)*.45+px*.5+p*Math.PI*2;g.rotation.x=Math.sin(p*Math.PI*3)*.2;
+g.position.y=-half*dist*.3*Math.max(0,1-y/h);floor.position.y=g.position.y-1.5-spread;
+flash*=.9;strobe.intensity=flash*60;out+=((flash>.02||act>=0?1:0)-out)*.05;
+photo.position.set(0,-.3-out*1.7,.2+out*1.6);photo.visible=out>.05;img.material.color.set(act>=0?[0x5168ff,0x38bdf8,0xf59e0b,0xef4444,0x10b981][act]:0x5168ff);
+L1.color.set(sets[theme][0]);L2.color.set(sets[theme][1]);
+L1.position.set(-4,2,2);L2.position.set(4,-1,-1);
 r.render(s,cam)})();
-}catch(e){$("c").style.display="none";toast("3D is not available on this device")}
+}catch(e){console.error(e);$("c").style.display="none";toast("3D is not available on this device")}
 </script></body></html>
