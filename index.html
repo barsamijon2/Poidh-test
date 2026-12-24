@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>poidh #351 agentic onboarding field report</title>
+<meta property="og:title" content="poidh #351: agentic onboarding field report">
+<meta property="og:description" content="Human-assisted AI run: what worked and what did not.">
+<meta property="og:image" content="https://barsamijon2.github.io/Poidh-test/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://barsamijon2.github.io/Poidh-test/og.png">
+<style>
+body{margin:0;background:#080a10;color:#eef1f7;font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}a{color:#38bdf8}
+canvas{display:block;width:100%;height:320px;touch-action:pan-y}
+button{font:inherit;color:#eef1f7;background:#151b2b;border:1px solid #39415a;border-radius:99px;padding:8px 14px;margin:0 6px 8px 0}
+button.on{background:#5168ff}
+.card{border:1px solid #273049;border-left:4px solid var(--c);border-radius:12px;padding:12px 16px;margin:12px 0}
+.log{border-bottom:1px solid #273049;padding:10px 0;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Testing poidh’s agentic onboarding</h1>
+<p>Human-assisted AI run for <a href="https://poidh.xyz/arbitrum/bounty/351">poidh Arbitrum bounty #351</a>. It was not fully autonomous.</p>
+<canvas id="c"></canvas>
+<button id="ex">Explode</button><button id="sp">Pause spin</button>
+<p id="meta">Loading evidence…</p>
+<h2>Five layers</h2><div id="layers"></div>
+<h2>Run log</h2>
+<div id="f"><button data-f="all" class="on">All</button><button data-f="ok">Worked</button><button data-f="warn">Friction</button><button data-f="err">Errors</button></div>
+<div id="logs"></div>
+<h2>Most important improvement</h2>
+<p>One typed, idempotent claim-preparation call that checks deadline, onchain ID, media type and gas balance before signing. This is a proposal and does not exist yet.</p>
+<p><a href="https://github.com/barsamijon2/Poidh-test">Source code (MIT)</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),cols={ok:"#10b981",warn:"#f59e0b",err:"#ef4444"};
+function el(p,cls,text){const d=document.createElement("div");d.className=cls;d.textContent=text;p.appendChild(d);return d}
+let logs=[];
+function show(f){$("logs").textContent="";logs.filter(l=>f=="all"||l.level==f).forEach(l=>el($("logs"),"log","["+l.level+"] "+l.time+" · "+l.cmd+": "+l.note))}
+$("f").onclick=e=>{const f=e.target.dataset.f;if(!f)return;[...$("f").children].forEach(b=>b.classList.toggle("on",b==e.target));show(f)};
+fetch("data/run-evidence.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+const m=d.meta;$("meta").textContent="Agent: "+m.agent+". Status: "+m.status+". Cost: "+m.cost+".";
+for(const [k,v] of Object.entries(d.layers)){const c=el($("layers"),"card",k+" · "+v.label+": "+v.text+" "+v.detail);c.style.setProperty("--c",cols[v.status]||"#5168ff")}
+logs=d.logs;show("all")}).catch(()=>$("meta").textContent="Could not load data/run-evidence.json.");
+let open=0,spin=1;
+$("ex").onclick=()=>{open=1-open;$("ex").textContent=open?"Assemble":"Explode"};
+$("sp").onclick=()=>{spin=1-spin;$("sp").textContent=spin?"Pause spin":"Play spin"};
+try{
+const c=$("c"),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true}),s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,50);
+cam.position.set(0,2.5,8);cam.lookAt(0,0,0);s.add(new THREE.AmbientLight(0xffffff,.6));const l=new THREE.DirectionalLight(0xffffff,1.5);l.position.set(3,5,4);s.add(l);
+const g=new THREE.Group();s.add(g);
+const p=[0x5168ff,0x38bdf8,0xf59e0b,0xef4444,0x10b981].map(col=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.2,6),new THREE.MeshStandardMaterial({color:col,metalness:.4,roughness:.3}));g.add(m);return m});
+(function a(){requestAnimationFrame(a);const w=c.clientWidth,h=c.clientHeight;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+p.forEach((m,i)=>m.position.y+=((i-2)*(open?.75:.26)-m.position.y)*.1);g.rotation.y+=.006*spin;r.render(s,cam)})()
+}catch(e){$("c").style.display="none"}
+</script></body></html>

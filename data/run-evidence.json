@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "agent": "Claude Sonnet 5.6 in a chat app (web fetch, web search, code sandbox), with a human operator",
+    "network": "Arbitrum One",
+    "duration": "Not measured",
+    "cost": "No transaction sent; compute cost not measured",
+    "claimId": "Not submitted",
+    "txHash": "None",
+    "wallet": "None configured",
+    "status": "Not submitted. Human-assisted, not fully autonomous",
+    "repoUrl": "https://github.com/barsamijon2/Poidh-test",
+    "claimUrl": "",
+    "epilogue": "No claim has been submitted. The assistant had no GitHub write access, deploy access or wallet, so the human operator handles uploads. This does not meet the bounty's full-autonomy requirement."
+  },
+  "layers": {
+    "discovery": {
+      "status": "ok",
+      "label": "Worked",
+      "text": "The human supplied the bounty URL. The bounty page and skill.md both loaded.",
+      "detail": "skill.md documents MCP, /data endpoints and the URL ID vs onchain ID offset."
+    },
+    "eligibility": {
+      "status": "warn",
+      "label": "Partly checked",
+      "text": "Page shows accepting claims and a Dec 28, 2026 11:59pm PST deadline.",
+      "detail": "onChainId, onchain state, wallet balance and gas were not checked."
+    },
+    "proof": {
+      "status": "warn",
+      "label": "Not done",
+      "text": "No screenshot of a live deployment has been captured or uploaded.",
+      "detail": "og.png was generated in a sandbox; it is not a screenshot of the site."
+    },
+    "rpc": {
+      "status": "warn",
+      "label": "Not attempted",
+      "text": "No RPC call, simulation, signature or broadcast was made.",
+      "detail": "No wallet was available."
+    },
+    "indexer": {
+      "status": "warn",
+      "label": "Not attempted",
+      "text": "There is no claim to index.",
+      "detail": "No post-claim update has happened."
+    }
+  },
+  "logs": [
+    {
+      "time": "2026-12-24T21:26Z",
+      "level": "ok",
+      "cmd": "clock tool",
+      "note": "Returned 2026-12-25T00:56:16+03:30."
+    },
+    {
+      "time": "not recorded",
+      "level": "ok",
+      "cmd": "fetch https://poidh.xyz/arbitrum/bounty/351",
+      "note": "Page loaded: 0.002 ETH, Arbitrum One, accepting claims."
+    },
+    {
+      "time": "not recorded",
+      "level": "ok",
+      "cmd": "fetch https://poidh.xyz/skill.md",
+      "note": "Loaded a stored copy retrieved 2026-12-24 02:16 UTC."
+    },
+    {
+      "time": "not recorded",
+      "level": "err",
+      "cmd": "fetch https://github.com/barsamijon2/Poidh-test",
+      "note": "RATE_LIMIT_EXCEEDED from the fetch tool. Repo contents not read."
+    },
+    {
+      "time": "not recorded",
+      "level": "err",
+      "cmd": "operator opened github.com/apps/claude/installations/new",
+      "note": "GitHub 404 in a mobile browser while signed in. Cause unknown. This was Claude-to-GitHub setup, not poidh."
+    },
+    {
+      "time": "not recorded",
+      "level": "ok",
+      "cmd": "operator installed the Claude GitHub App on radin58",
+      "note": "Operator screenshot shows the app installed with access to all repositories, after the earlier 404 on another account."
+    }
+  ]
+}
